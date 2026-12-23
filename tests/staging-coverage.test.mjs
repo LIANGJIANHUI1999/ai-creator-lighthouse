@@ -21,8 +21,38 @@ const additions = {
   subtitles: '/en/tools/subtitles/', 'subtitle-translation': '/en/tools/subtitle-translation/',
 };
 const ids = Object.keys(additions);
+const stagingPages = {
+  'creative-canvas': '/en/creative-canvas/',
+  'video-create-default': '/en/video-create/',
+  'audio-create': '/en/audio-create/',
+  'templates': '/en/templates/',
+  'community': '/en/community/',
+  'api-tokens': '/en/account/api-tokens/',
+  'mcp': '/en/mcp/',
+  'api-models': '/en/account/api-tokens/models/',
+  'api-playground': '/en/account/api-tokens/playground/',
+  'video-trends': '/en/video-trends/',
+  'video-dubbing': '/en/video-dubbing/',
+  'seedream-5-5': '/en/tools/seedream-5-5/',
+  'christmas-ai-generator': '/en/christmas-ai-generator/',
+  'model-compare': '/en/compare/',
+  'model-matchups': '/en/compare/vs/',
+  'video-cost': '/en/calculator/ai-video-cost/',
+  'image-cost': '/en/calculator/ai-image-cost/',
+  'rankings': '/en/rankings/',
+  'image-model': '/en/image-create/nano-banana-3/',
+  'video-model': '/en/video-create/seedance-2-6/',
+  'audio-model': '/en/audio-create/seed-tts-3-0/',
+  'image-template': '/en/templates/younger-self-memory-portrait/',
+  'video-template': '/en/templates/bicep-heart-pose-video/',
+  'template-topic': '/en/templates/topics/artistic-portraits/',
+  'model-matchup': '/en/compare/seedance-2-6-vs-2-5/',
+  'ranking-detail': '/en/rankings/longest-ai-video-generators/',
+};
+const stagingIds = Object.keys(stagingPages);
+const intentionalNoindex = new Set(['api-tokens', 'api-models', 'api-playground', 'audio-model']);
 function report(url) {
-  const noindex = ['/en/asset/', '/en/account/orders/'].includes(new URL(url).pathname);
+  const noindex = ['/en/asset/', '/en/account/orders/', ...Array.from(intentionalNoindex, id => stagingPages[id])].includes(new URL(url).pathname);
   const lhr = {
     requestedUrl: url, finalDisplayedUrl: url,
     categories: { performance: { score: .98 }, accessibility: { score: 1 }, 'best-practices': { score: 1 }, seo: { score: noindex ? .66 : 1, auditRefs: [{ id: 'is-crawlable', weight: 1 }, { id: 'document-title', weight: 1 }] } },
@@ -48,7 +78,29 @@ for (const environment of ['production', 'staging']) for (const device of ['desk
   }
 });
 
-test('the schedule measures identical routes on both environments and devices', async t => {
+for (const device of ['desktop', 'mobile']) test(`staging/${device}: all English navigation and payment entries collect without account actions`, async () => {
+  const plan = selectPlan(config, { environment: 'staging', device });
+  const paths = new Set(plan.routes.map(route => route.path));
+  assert.equal(paths.size, plan.routes.length);
+  for (const path of ['home', 'creative-canvas', 'asset', 'image-create', 'video-create', 'audio-create', 'ai-ads', 'ai-video', 'templates', 'community', 'tools', 'account/api-tokens', 'mcp', 'subscribe']) {
+    assert.ok(paths.has(`/en/${path}/`), path);
+  }
+  assert.ok(paths.has('/en/video-create/?mode=text'));
+  assert.ok(!paths.has('/en/checkout/'));
+  const visited = [];
+  const result = await runCollection({ config, plan, metadata: {}, audit: async url => { visited.push(url); return report(url); }, saveReport: async () => {} });
+  for (const [id, path] of Object.entries(stagingPages)) {
+    const route = result.routes.find(item => item.id === id);
+    assert.equal(route.path, path);
+    assert.equal(visited.filter(url => url === plan.origin + path).length, 3);
+    assert.equal(route.status, 'pass');
+    assert.equal(route.seoPolicy, intentionalNoindex.has(id) ? 'noindex' : undefined);
+    if (intentionalNoindex.has(id)) assert.equal(route.seoAssessment.noindexConfirmed, true);
+    assert.throws(() => selectPlan(config, { environment: 'production', device, routes: id }), /unavailable/);
+  }
+});
+
+test('the schedule keeps the existing production list and extends only staging on both devices', async t => {
   const workflow = parse(await fs.readFile('.github/workflows/monitor.yml', 'utf8'));
   assert.deepEqual(workflow.on.schedule, [{ cron: '17 1,13 * * *' }]);
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'staging-plan-'));
@@ -62,8 +114,9 @@ test('the schedule measures identical routes on both environments and devices', 
   for (const target of matrix) {
     const plan = selectPlan(config, target);
     assert.equal(plan.runs, 3);
-    assert.deepEqual(plan.routes, config.routes);
-    assert.deepEqual(plan.routes.map(route => route.id), ['landing', 'home', 'subscribe', 'ai-video', 'video-create', 'image-create', 'tools', 'clothes-transfer', 'editor', 'ai-ads-en', ...ids]);
+    const expected = ['landing', 'home', 'subscribe', 'ai-video', 'video-create', 'image-create', 'tools', 'clothes-transfer', 'editor', 'ai-ads-en', ...ids];
+    if (target.environment === 'staging') expected.push(...stagingIds);
+    assert.deepEqual(plan.routes.map(route => route.id).sort(), expected.sort());
   }
 });
 

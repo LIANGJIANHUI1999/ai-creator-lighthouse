@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { hash, runCollection, selectPlan } from './lib.mjs';
 import { batchId, collectionDirectory } from '../web/devices.mjs';
+import { routesForEnvironment } from '../web/routes.mjs';
 import { loadLighthouseEngine } from './lighthouse-engine.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,7 +34,7 @@ const metadata = {
   collectorSha: process.env.GITHUB_SHA ?? null,
   workflowUrl: process.env.GITHUB_RUN_ID ? `https://github.com/${config.repository}/actions/runs/${runId}` : null,
   versions: { lighthouse: lighthouseVersion, chrome: chromeVersion, node: process.version, platform: process.platform, runner: process.env.RUNNER_OS ? 'ubuntu-24.04-github-hosted' : 'local' },
-  comparisonKey: hash({ profile: plan.profile, routes: config.routes, lighthouseVersion, chromeVersion, platform: process.platform, runner: process.env.RUNNER_OS ? 'ubuntu-24.04-github-hosted' : 'local' }),
+  comparisonKey: hash({ profile: plan.profile, routes: routesForEnvironment(config, plan.environment), lighthouseVersion, chromeVersion, platform: process.platform, runner: process.env.RUNNER_OS ? 'ubuntu-24.04-github-hosted' : 'local' }),
   siteSnapshot,
 };
 let chrome;

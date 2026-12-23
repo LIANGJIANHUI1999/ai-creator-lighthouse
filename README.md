@@ -13,7 +13,7 @@
 | 正式环境 `production` | https://vidma.ai |
 | 测试环境 `staging` | https://vidmaeditor-ios.web.app |
 
-正式与测试环境共用 `monitor.config.json` 中的 22 个英文页面入口。清单包含官网规范首页 `/`、工作台、套餐与支付、短剧创作、视频创作、图片创作、工具中心、AI 换装、编辑器、AI 广告及下表 12 个入口。除首页外，路径均以 `/en/` 开头。
+测试环境采集 48 个英文入口，其中 22 个与正式环境共用。清单包含官网规范首页 `/`、工作台、套餐与支付、短剧创作、视频创作、图片创作、工具中心、AI 换装、编辑器、AI 广告及下表 12 个入口。除首页外，路径均以 `/en/` 开头。
 
 首页的 `/en/` 别名与 `/` 展示相同内容，canonical 指向 `/`。首页采集改用 `/`，避免 Lighthouse 将别名指向根路径的 canonical 判为无效；网站内容和 canonical 设置不变。入口变化会开启新的比较序列，旧 `/en/` 报告和指标保留，不能将两种入口的分数变化解释为网页优化收益。
 
@@ -42,7 +42,18 @@ AI Sprite 创作与本地视频转精灵图是两个独立页面，分别采集�
 
 素材库保留现有 `noindex`，使用已有 `seoPolicy: "noindex"` 核验指令和其余 SEO 审计；原始报告和 SEO 总分完整保留。历史订单入口的 `noindex` 策略和积分入口的原始 SEO 审计记录保留，不修改网站的索引设置。
 
-新增清单进入配置比较标识，旧批次和下载报告保留，不改写历史。模板页、已停用页面、模型预览和 `/en/checkout/` 兼容跳转入口未加入本批；真实付款流程需要另设专用测试账号和私有报告。
+### 测试环境新增入口
+
+测试环境的桌面端和手机端都按下表扩展。每个 ID 的完整英文路径见 `monitor.config.json`，标有 `environments: ["staging"]` 的项只在测试环境展示和采集。比较标识使用对应环境的完整清单，正式环境的原有 22 个入口和可比历史保持不变。
+
+| 范围 | 页面 ID |
+| --- | --- |
+| 侧栏入口 | `creative-canvas`、`video-create-default`、`audio-create`、`templates`、`community`、`api-tokens`、`mcp` |
+| API、工具和内容 | `api-models`、`api-playground`、`video-trends`、`video-dubbing`、`seedream-5-5`、`christmas-ai-generator` |
+| 模型对比、计费与排行 | `model-compare`、`model-matchups`、`video-cost`、`image-cost`、`rankings` |
+| 同类详情页的固定样本 | `image-model`、`video-model`、`audio-model`、`image-template`、`video-template`、`template-topic`、`model-matchup`、`ranking-detail` |
+
+侧栏视频默认入口 `/en/video-create/` 和原有文生视频入口 `/en/video-create/?mode=text` 分开记录。API 总览、模型目录、调试台和音频模型样本按站点声明核验 `noindex`，保留原始 SEO 分数并检查其他 SEO 审计。仅访问匿名可见内容，不创建密钥、不调用生成接口、不提交订单。套餐与支付沿用 `subscribe`，不将登录后才可用的 `/en/checkout/`、订单或积分页面当作实际支付性能。
 
 ### 采集条件与定时任务
 
@@ -67,7 +78,7 @@ GitHub schedule 只从默认分支触发，可能延迟或丢弃高负载时的�
 3. `runs`：默认 `3`；支持 `1`、`5`。
 4. `device`：默认 `all` 同时测桌面和手机；可选择 `desktop` 或 `mobile` 单独测量。此选项用于 Lighthouse 页面采集。
 
-两个环境支持相同的页面 ID：`landing`、`home`、`subscribe`、`ai-video`、`video-create`、`image-create`、`tools`、`clothes-transfer`、`editor`、`ai-ads-en` 及上表的 12 个 ID。
+两个环境都支持的页面 ID：`landing`、`home`、`subscribe`、`ai-video`、`video-create`、`image-create`、`tools`、`clothes-transfer`、`editor`、`ai-ads-en` 及素材库与工具表的 12 个 ID。选择新增页面时请指定 `environment=staging`。
 
 例如，选择 `environment=all`、`routes=ai-ads-en`、`runs=3` 可对两个环境的英文广告页分别采集。
 
@@ -124,7 +135,7 @@ GitHub schedule 只从默认分支触发，可能延迟或丢弃高负载时的�
 - **下载完整报告 ZIP：** 包含该环境所有采样和重试生成的原始 HTML/JSON，以及 `summary.json`。通过 Actions Artifact 保存 **30 天**，下载需登录 GitHub。到期后看板明确提示；历史指标仍保留。
 - 最新逐页报告随 Pages 站点发布，不将完整原始报告提交到 Git 历史。只测一个环境或部分页面时，发布过程从未过期的既有 Artifact 恢复其余页面最近的代表报告；无法恢复时保留指标与批次下载信息，不伪造报告入口。
 
-仓库和看板公开，只采集匿名可见内容。订单和积分仅采集明确标注的未登录入口；若以后要测登录后的页面，需使用专用测试账号并先调整报告的访问和存储方案。
+仓库和看板公开，只采集匿名可见内容。历史订单和积分记录仅包含未登录入口。若以后要测登录后的页面，需使用专用测试账号并先调整报告的访问和存储方案。
 
 ## 工作流与数据
 

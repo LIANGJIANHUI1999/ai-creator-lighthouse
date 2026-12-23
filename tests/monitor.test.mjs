@@ -151,7 +151,7 @@ test('archive appends new batches, exposes download metadata and preserves the o
 test('missing collector output becomes a visible failed batch, not a stale success', async t => {
   const root = await temporary(t);
   const result = await archive({ config, dataDirectory: path.join(root, 'data'), incomingDirectory: path.join(root, 'missing'), artifactList: [], runId: '100', runAttempt: '1', environments: ['staging'] });
-  assert.equal(result.incoming[0].routes.length, 22); assert.equal(result.incoming[0].routes.every(item => item.status === 'failed'), true); assert.equal(result.incoming[0].artifact, null);
+  assert.equal(result.incoming[0].routes.length, 48); assert.equal(result.incoming[0].routes.every(item => item.status === 'failed'), true); assert.equal(result.incoming[0].artifact, null);
 });
 test('dashboard build includes durable summaries and real downloadable page reports', async t => {
   const root = await temporary(t), source = path.join(root, 'sample'), output = path.join(root, 'dist');
@@ -272,5 +272,5 @@ test('route environment scopes reject unknown, empty and duplicate environments'
 test('production collector failure summaries include every monitored page', async t => {
   const root = await temporary(t);
   const result = await archive({ config, dataDirectory: path.join(root, 'data'), incomingDirectory: path.join(root, 'missing'), artifactList: [], runId: '100', runAttempt: '1', environments: ['production'] });
-  assert.deepEqual(result.incoming[0].routes.map(route => route.id), config.routes.map(route => route.id));
+  assert.deepEqual(result.incoming[0].routes.map(route => route.id), config.routes.filter(route => !route.environments || route.environments.includes('production')).map(route => route.id));
 });

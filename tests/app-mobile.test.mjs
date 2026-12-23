@@ -87,3 +87,23 @@ for (const device of ['desktop', 'mobile']) test(`${device}: removed account dee
  assert.match(h.element('history-list').innerHTML, new RegExp(`history/${record.id}.json`));
  assert.deepEqual(record, original);
 });
+
+for (const device of ['desktop', 'mobile']) test(`${device}: staging deep links expose the new English pages only on staging`, async t => {
+  const record = batch(device, 96, 'staging-entry');
+  record.environment = 'staging';
+  record.routes = [{ ...record.routes[0], ...config.routes.find(route => route.id === 'creative-canvas') }];
+  const records = { desktop: [], mobile: [], [device]: [record] };
+  const h = await harness(t, { schemaVersion: 1, config, summaries: records.desktop, summariesByDevice: records, reports: {} }, `?env=staging&page=creative-canvas&lang=en&device=${device}`, `staging-entry-${device}`);
+  assert.equal(h.element('selected-page').textContent, 'Infinite Canvas');
+  assert.match(h.element('metrics').innerHTML, />96<small>/);
+  for (const id of ['creative-canvas', 'templates', 'audio-create', 'community', 'mcp', 'api-tokens']) {
+    assert.match(h.element('overview').innerHTML, new RegExp(`data-route="${id}"`));
+  }
+  h.press({ route: 'api-tokens' });
+  assert.equal(h.element('site-link').href, 'https://vidmaeditor-ios.web.app/en/account/api-tokens/');
+  assert.doesNotMatch(h.element('metrics').innerHTML, />96<small>/);
+  h.press({ env: 'production' });
+  assert.equal(h.element('site-link').href, 'https://vidma.ai/');
+  assert.doesNotMatch(h.element('routes').innerHTML, /data-route="api-tokens"/);
+  assert.match(h.element('routes').innerHTML, /data-route="subscribe"/);
+});
