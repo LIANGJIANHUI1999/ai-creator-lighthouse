@@ -62,7 +62,7 @@
     { "id": "api-models", "labelKey": "apiModels", "path": "/en/account/api-tokens/models/", "environments": ["staging"], "seoPolicy": "noindex" },
     { "id": "api-playground", "labelKey": "apiPlayground", "path": "/en/account/api-tokens/playground/", "environments": ["staging"], "seoPolicy": "noindex" },
     { "id": "video-trends", "labelKey": "videoTrends", "path": "/en/video-trends/", "environments": ["staging"] },
-    { "id": "video-dubbing", "labelKey": "videoDubbing", "path": "/en/video-dubbing/", "environments": ["staging"] },
+    { "id": "video-dubbing", "labelKey": "videoDubbing", "path": "/en/audio-create/?mode=dubbing", "environments": ["staging"] },
     { "id": "seedream-5-5", "labelKey": "seedreamStudio", "path": "/en/tools/seedream-5-5/", "environments": ["staging"] },
     { "id": "christmas-ai-generator", "labelKey": "christmasGallery", "path": "/en/christmas-ai-generator/", "environments": ["staging"] },
     { "id": "model-compare", "labelKey": "modelCompare", "path": "/en/compare/", "environments": ["staging"] },

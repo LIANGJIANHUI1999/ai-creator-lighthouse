@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { parse } from 'yaml';
-import { selectPlan, validateConfig, runCollection } from '../scripts/lib.mjs';
+import { extractResult, selectPlan, validateConfig, runCollection } from '../scripts/lib.mjs';
 import { archive } from '../scripts/archive.mjs';
 import { build } from '../scripts/build.mjs';
 import { latestForRoute } from '../web/model.mjs';
@@ -32,7 +32,7 @@ const stagingPages = {
   'api-models': '/en/account/api-tokens/models/',
   'api-playground': '/en/account/api-tokens/playground/',
   'video-trends': '/en/video-trends/',
-  'video-dubbing': '/en/video-dubbing/',
+  'video-dubbing': '/en/audio-create/?mode=dubbing',
   'seedream-5-5': '/en/tools/seedream-5-5/',
   'christmas-ai-generator': '/en/christmas-ai-generator/',
   'model-compare': '/en/compare/',
@@ -98,6 +98,14 @@ for (const device of ['desktop', 'mobile']) test(`staging/${device}: all English
     if (intentionalNoindex.has(id)) assert.equal(route.seoAssessment.noindexConfirmed, true);
     assert.throws(() => selectPlan(config, { environment: 'production', device, routes: id }), /unavailable/);
   }
+});
+
+test('dubbing measures the active workspace and rejects the default audio tab', () => {
+  const plan = selectPlan(config, { environment: 'staging', routes: 'video-dubbing' });
+  const expected = plan.origin + plan.routes[0].path;
+  assert.equal(expected, plan.origin + '/en/audio-create/?mode=dubbing');
+  assert.throws(() => extractResult(report(plan.origin + '/en/audio-create/').lhr, expected), /Route parameters changed/);
+  assert.throws(() => extractResult(report(plan.origin + '/en/video-dubbing/').lhr, expected), /Unexpected redirect/);
 });
 
 test('the schedule keeps the existing production list and extends only staging on both devices', async t => {

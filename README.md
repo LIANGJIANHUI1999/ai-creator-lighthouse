@@ -53,7 +53,7 @@ AI Sprite 创作与本地视频转精灵图是两个独立页面，分别采集�
 | 模型对比、计费与排行 | `model-compare`、`model-matchups`、`video-cost`、`image-cost`、`rankings` |
 | 同类详情页的固定样本 | `image-model`、`video-model`、`audio-model`、`image-template`、`video-template`、`template-topic`、`model-matchup`、`ranking-detail` |
 
-侧栏视频默认入口 `/en/video-create/` 和原有文生视频入口 `/en/video-create/?mode=text` 分开记录。API 总览、模型目录、调试台和音频模型样本按站点声明核验 `noindex`，保留原始 SEO 分数并检查其他 SEO 审计。仅访问匿名可见内容，不创建密钥、不调用生成接口、不提交订单。套餐与支付沿用 `subscribe`，不将登录后才可用的 `/en/checkout/`、订单或积分页面当作实际支付性能。
+侧栏视频默认入口 `/en/video-create/` 和原有文生视频入口 `/en/video-create/?mode=text` 分开记录。视频配音直接采集英文音频工作区的配音模式 `/en/audio-create/?mode=dubbing`，旧书签 `/en/video-dubbing/` 会在加载后跳转。API 总览、模型目录、调试台和音频模型样本按站点声明核验 `noindex`，保留原始 SEO 分数并检查其他 SEO 审计。仅访问匿名可见内容，不创建密钥、不调用生成接口、不提交订单。套餐与支付沿用 `subscribe`，不将登录后才可用的 `/en/checkout/`、订单或积分页面当作实际支付性能。
 
 ### 采集条件与定时任务
 
